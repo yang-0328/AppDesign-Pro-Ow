@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>StockTrade Pro — 股票交易</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.0.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #1E3A5F;
+      --navy-dark: #152A45;
+      --navy-light: #264B73;
+      --gold: #D4A843;
+      --gold-light: #F0E4C8;
+      --up-green: #16A34A;
+      --up-green-bg: rgba(22,163,74,0.10);
+      --down-red: #DC2626;
+      --down-red-bg: rgba(220,38,38,0.10);
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-input: #F1F5F9;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --text-inverse: #FFFFFF;
+      --border: #E2E8F0;
+      --border-light: #F1F5F9;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.12);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+      font-feature-settings: 'tnum';
+    }
+
+    /* Tabular Figures for all numbers */
+    .num { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+
+    /* Navigation Bar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .nav-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .nav-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg-input);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 18px;
+    }
+
+    /* Portfolio Hero */
+    .portfolio {
+      margin: 16px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      color: var(--text-inverse);
+      position: relative;
+      overflow: hidden;
+    }
+    .portfolio::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -30px;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.03);
+    }
+    .portfolio::after {
+      content: '';
+      position: absolute;
+      bottom: -20px;
+      right: 60px;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.02);
+    }
+    .portfolio-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: relative;
+      z-index: 1;
+    }
+    .portfolio-label {
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 4px;
+    }
+    .portfolio-value {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .portfolio-change {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .portfolio-change.up {
+      background: var(--up-green-bg);
+      color: var(--up-green);
+    }
+    .portfolio-eye {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .portfolio-chart {
+      margin-top: 20px;
+      height: 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Mini Chart SVG inline */
+    .mini-chart {
+      width: 100%;
+      height: 100%;
+    }
+    .mini-chart line {
+      stroke: rgba(255,255,255,0.08);
+    }
+    .mini-chart path {
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .mini-chart path.up { stroke: var(--up-green); }
+    .mini-chart path.down { stroke: var(--down-red); }
+
+    /* Asset Summary */
+    .asset-summary {
+      display: flex;
+      gap: 12px;
+      margin: 0 16px 16px;
+      position: relative;
+      z-index: 1;
+    }
+    .asset-stat {
+      flex: 1;
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .asset-stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .asset-stat-value {
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .asset-stat-value.up { color: var(--up-green); }
+    .asset-stat-value.down { color: var(--down-red); }
+    .asset-stat-sub {
+      font-size: 11px;
+      margin-top: 2px;
+    }
+    .asset-stat-sub.up { color: var(--up-green); }
+    .asset-stat-sub.down { color: var(--down-red); }
+
+    /* Section */
+    .section {
+      margin: 0 16px 20px;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .section-more {
+      font-size: 13px;
+      color: var(--navy);
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      padding: 8px 16px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab.active {
+      background: var(--navy);
+      color: var(--text-inverse);
+      border-color: var(--navy);
+    }
+
+    /* Stock List */
+    .stock-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stock-item {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .stock-item:first-child {
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+    .stock-item:last-child {
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+    .stock-item:only-child {
+      border-radius: var(--radius-md);
+    }
+    .stock-item:hover, .stock-item:active {
+      background: var(--border-light);
+    }
+    .stock-info {
+      flex: 1;
+    }
+    .stock-symbol {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .stock-name {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .stock-price {
+      text-align: right;
+    }
+    .stock-price-value {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .stock-price-change {
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .stock-price-change.up {
+      background: var(--up-green-bg);
+      color: var(--up-green);
+    }
+    .stock-price-change.down {
+      background: var(--down-red-bg);
+      color: var(--down-red);
+    }
+
+    /* Trade Actions */
+    .trade-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 0 16px 20px;
+    }
+    .trade-btn {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 56px;
+    }
+    .trade-btn:active {
+      transform: scale(0.97);
+    }
+    .trade-btn-buy {
+      background: var(--up-green);
+      color: white;
+      box-shadow: 0 4px 16px rgba(22,163,74,0.3);
+    }
+    .trade-btn-sell {
+      background: var(--down-red);
+      color: white;
+      box-shadow: 0 4px 16px rgba(220,38,38,0.3);
+    }
+
+    /* Market Indices */
+    .indices {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .indices::-webkit-scrollbar { display: none; }
+    .index-card {
+      min-width: 130px;
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+    .index-name {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .index-value {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .index-change {
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .index-change.up { color: var(--up-green); }
+    .index-change.down { color: var(--down-red); }
+
+    /* Bottom Tab Bar */
+    .tab-bar {
+      position: sticky;
+      bottom: 0;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding: 8px 0;
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
+    }
+    .tab-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 0;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-family: inherit;
+    }
+    .tab-item.active {
+      color: var(--navy);
+    }
+    .tab-item.active .ri-lg {
+      color: var(--navy);
+    }
+    .tab-icon {
+      font-size: 22px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      background: var(--navy);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 100px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 1000;
+      transition: transform 0.35s cubic-bezier(0.16,1,0.3,1);
+      box-shadow: var(--shadow-lg);
+      pointer-events: none;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.5);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+    .modal-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal-sheet {
+      background: var(--bg-card);
+      border-radius: 20px 20px 0 0;
+      padding: 24px;
+      width: 100%;
+      max-width: 430px;
+      transform: translateY(100%);
+      transition: transform 0.35s cubic-bezier(0.16,1,0.3,1);
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .modal-overlay.show .modal-sheet {
+      transform: translateY(0);
+    }
+    .modal-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border);
+      margin: 0 auto 20px;
+    }
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .form-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      font-size: 16px;
+      font-family: inherit;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(30,58,95,0.1);
+    }
+    .form-input::placeholder {
+      color: var(--text-muted);
+    }
+    .trade-type-toggle {
+      display: flex;
+      background: var(--bg-input);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+    .trade-type-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+    }
+    .trade-type-btn.active.buy {
+      background: var(--up-green);
+      color: white;
+    }
+    .trade-type-btn.active.sell {
+      background: var(--down-red);
+      color: white;
+    }
+    .confirm-btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      border: none;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: white;
+      font-family: inherit;
+    }
+    .confirm-btn:active {
+      transform: scale(0.98);
+    }
+    .confirm-btn.buy {
+      background: var(--up-green);
+    }
+    .confirm-btn.sell {
+      background: var(--down-red);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <!-- icon: phosphor:trademark-registered - App logo - tabler:brand-stocktwits -->
+      <span class="nav-title" style="display:flex;align-items:center;gap:8px;">
+        <span style="width:28px;height:28px;border-radius:7px;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:14px;color:white;">S</span>
+        StockTrade
+      </span>
+      <div class="nav-actions">
+        <!-- icon: phosphor:magnifying-glass - Search - tabler:search -->
+        <button class="nav-icon" onclick="showToast('搜索功能')"><i class="ri-search-line"></i></button>
+        <!-- icon: phosphor:bell - Notifications - tabler:bell -->
+        <button class="nav-icon" onclick="showToast('通知中心')"><i class="ri-notification-3-line"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Portfolio Hero -->
+  <div class="portfolio">
+    <div class="portfolio-header">
+      <div>
+        <div class="portfolio-label">总资产 (USD)</div>
+        <div class="portfolio-value num">$128,456.32</div>
+        <div class="portfolio-change up num">
+          <i class="ri-arrow-up-s-line"></i>
+          +$3,241.50 (+2.59%)
+        </div>
+      </div>
+      <!-- icon: phosphor:eye - Show/Hide balance - tabler:eye -->
+      <button class="portfolio-eye" onclick="toggleBalance()" id="eyeBtn">
+        <i class="ri-eye-line"></i>
+      </button>
+    </div>
+    <div class="portfolio-chart">
+      <svg class="mini-chart" viewBox="0 0 380 80" preserveAspectRatio="none">
+        <line x1="0" y1="20" x2="380" y2="20" />
+        <line x1="0" y1="40" x2="380" y2="40" />
+        <line x1="0" y1="60" x2="380" y2="60" />
+        <path class="up" d="M0,55 Q30,50 60,58 T120,48 T180,35 T240,42 T300,28 T340,32 T380,20" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Asset Summary -->
+  <div class="asset-summary">
+    <div class="asset-stat">
+      <div class="asset-stat-label">持仓盈亏</div>
+      <div class="asset-stat-value num up">+$5,892.00</div>
+      <div class="asset-stat-sub up num">+4.81%</div>
+    </div>
+    <div class="asset-stat">
+      <div class="asset-stat-label">今日盈亏</div>
+      <div class="asset-stat-value num up">+$1,247.30</div>
+      <div class="asset-stat-sub up num">+0.98%</div>
+    </div>
+    <div class="asset-stat">
+      <div class="asset-stat-label">可用资金</div>
+      <div class="asset-stat-value num">$32,150.00</div>
+      <div class="asset-stat-sub" style="color:var(--text-muted);">现金</div>
+    </div>
+  </div>
+
+  <!-- Trade Actions -->
+  <div class="trade-actions">
+    <!-- icon: phosphor:plus-circle - Buy action - tabler:circle-plus -->
+    <button class="trade-btn trade-btn-buy" onclick="openTrade('buy')">
+      <i class="ri-add-circle-line" style="font-size:22px;"></i> 买入
+    </button>
+    <!-- icon: phosphor:minus-circle - Sell action - tabler:circle-minus -->
+    <button class="trade-btn trade-btn-sell" onclick="openTrade('sell')">
+      <i class="ri-indeterminate-circle-line" style="font-size:22px;"></i> 卖出
+    </button>
+  </div>
+
+  <!-- Market Indices -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">市场指数</span>
+      <!-- icon: phosphor:arrows-clockwise - Refresh - tabler:refresh -->
+      <span class="section-more" onclick="showToast('已刷新')">
+        <i class="ri-refresh-line"></i> 刷新
+      </span>
+    </div>
+    <div class="indices">
+      <div class="index-card">
+        <div class="index-name">S&P 500</div>
+        <div class="index-value num">5,234.18</div>
+        <div class="index-change up num">+0.72%</div>
+      </div>
+      <div class="index-card">
+        <div class="index-name">NASDAQ</div>
+        <div class="index-value num">18,431.55</div>
+        <div class="index-change up num">+1.15%</div>
+      </div>
+      <div class="index-card">
+        <div class="index-name">DOW JONES</div>
+        <div class="index-value num">39,112.80</div>
+        <div class="index-change down num">-0.23%</div>
+      </div>
+      <div class="index-card">
+        <div class="index-name">恒生指数</div>
+        <div class="index-value num">19,846.20</div>
+        <div class="index-change up num">+0.88%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Watchlist -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">自选股</span>
+      <span class="section-more" onclick="showToast('编辑自选')">编辑</span>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchWatchlistTab(this)">全部</button>
+      <button class="tab" onclick="switchWatchlistTab(this)">科技</button>
+      <button class="tab" onclick="switchWatchlistTab(this)">金融</button>
+      <button class="tab" onclick="switchWatchlistTab(this)">能源</button>
+      <button class="tab" onclick="switchWatchlistTab(this)">医疗</button>
+    </div>
+    <div class="stock-list" id="stockList"></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Trade Modal (Bottom Sheet) -->
+  <div class="modal-overlay" id="tradeModal">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="modalTitle">买入 AAPL</div>
+      <div class="trade-type-toggle">
+        <button class="trade-type-btn active buy" id="tradeBuyBtn" onclick="switchTradeType('buy')">买入</button>
+        <button class="trade-type-btn sell" id="tradeSellBtn" onclick="switchTradeType('sell')">卖出</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">交易数量 (股)</label>
+        <input type="number" class="form-input num" placeholder="0" id="tradeQty" value="100" min="1" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">委托价格 (USD)</label>
+        <div style="display:flex;align-items:center;gap:8px;background:var(--bg-input);padding:0 16px;border-radius:var(--radius-sm);border:1px solid var(--border);">
+          <span style="color:var(--text-muted);">$</span>
+          <input type="text" class="form-input num" placeholder="0.00" id="tradePrice" value="178.50" style="border:none;background:transparent;padding-left:0;" />
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:16px;background:var(--bg-input);border-radius:var(--radius-sm);margin-bottom:16px;">
+        <span style="font-size:14px;color:var(--text-secondary);">预估金额</span>
+        <span class="num" style="font-size:20px;font-weight:700;" id="estAmount">$17,850.00</span>
+      </div>
+      <button class="confirm-btn buy" id="confirmTradeBtn" onclick="confirmTrade()">确认买入 AAPL</button>
+    </div>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <div class="tab-bar">
+    <!-- icon: phosphor:house-fill - Home - tabler:home -->
+    <button class="tab-item active" onclick="switchTab(this)">
+      <i class="ri-home-4-fill ri-lg tab-icon"></i>
+      <span>首页</span>
+    </button>
+    <!-- icon: phosphor:chart-line-up - Markets - tabler:chart-line -->
+    <button class="tab-item" onclick="switchTab(this)">
+      <i class="ri-funds-line ri-lg tab-icon"></i>
+      <span>行情</span>
+    </button>
+    <!-- icon: phosphor:plus-circle-fill - Trade center - tabler:circle-plus -->
+    <button class="tab-item" onclick="openTrade('buy')">
+      <i class="ri-add-circle-line ri-lg tab-icon" style="font-size:28px;color:var(--navy);"></i>
+      <span>交易</span>
+    </button>
+    <!-- icon: phosphor:newspaper-clipping - News - tabler:news -->
+    <button class="tab-item" onclick="switchTab(this)">
+      <i class="ri-newspaper-line ri-lg tab-icon"></i>
+      <span>资讯</span>
+    </button>
+    <!-- icon: phosphor:user - Profile - tabler:user -->
+    <button class="tab-item" onclick="switchTab(this)">
+      <i class="ri-user-3-line ri-lg tab-icon"></i>
+      <span>我的</span>
+    </button>
+  </div>
+
+  <script>
+    var stockData = [
+      { symbol: 'AAPL', name: 'Apple Inc.', price: 178.50, change: '+2.35', changePct: '+1.33%', up: true },
+      { symbol: 'TSLA', name: 'Tesla Inc.', price: 242.68, change: '-5.42', changePct: '-2.18%', up: false },
+      { symbol: 'NVDA', name: 'NVIDIA Corp.', price: 875.30, change: '+12.80', changePct: '+1.48%', up: true },
+      { symbol: 'MSFT', name: 'Microsoft Corp.', price: 415.20, change: '+3.15', changePct: '+0.76%', up: true },
+      { symbol: 'GOOGL', name: 'Alphabet Inc.', price: 142.85, change: '-1.20', changePct: '-0.83%', up: false },
+      { symbol: 'AMD', name: 'Advanced Micro Devices', price: 162.40, change: '+4.55', changePct: '+2.88%', up: true },
+      { symbol: 'JPM', name: 'JPMorgan Chase', price: 198.75, change: '+1.10', changePct: '+0.56%', up: true },
+      { symbol: 'BAC', name: 'Bank of America', price: 38.92, change: '-0.45', changePct: '-1.14%', up: false }
+    ];
+
+    function renderStockList() {
+      var list = document.getElementById('stockList');
+      list.innerHTML = stockData.map(function(s) {
+        return '<div class="stock-item" onclick="openTrade(\'buy\', \'' + s.symbol + '\')">' +
+          '<div class="stock-info">' +
+            '<div class="stock-symbol">' + s.symbol + '</div>' +
+            '<div class="stock-name">' + s.name + '</div>' +
+          '</div>' +
+          '<div class="stock-price">' +
+            '<div class="stock-price-value num">$' + s.price.toFixed(2) + '</div>' +
+            '<div class="stock-price-change ' + (s.up ? 'up' : 'down') + ' num">' +
+              (s.up ? '<i class="ri-arrow-up-s-line" style="font-size:10px;"></i>' : '<i class="ri-arrow-down-s-line" style="font-size:10px;"></i>') +
+              s.changePct +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    var currentSymbol = 'AAPL';
+    var tradeType = 'buy';
+
+    function openTrade(type, symbol) {
+      currentSymbol = symbol || 'AAPL';
+      tradeType = type;
+      document.getElementById('modalTitle').textContent = (type === 'buy' ? '买入 ' : '卖出 ') + currentSymbol;
+      document.getElementById('confirmTradeBtn').textContent = (type === 'buy' ? '确认买入 ' : '确认卖出 ') + currentSymbol;
+      document.getElementById('confirmTradeBtn').className = 'confirm-btn ' + type;
+      document.getElementById('tradeModal').classList.add('show');
+
+      var s = stockData.find(function(x) { return x.symbol === currentSymbol; });
+      if (s) document.getElementById('tradePrice').value = s.price.toFixed(2);
+
+      if (type === 'buy') {
+        document.getElementById('tradeBuyBtn').classList.add('active', 'buy');
+        document.getElementById('tradeSellBtn').classList.remove('active', 'sell');
+      } else {
+        document.getElementById('tradeSellBtn').classList.add('active', 'sell');
+        document.getElementById('tradeBuyBtn').classList.remove('active', 'buy');
+      }
+
+      updateEstimate();
+    }
+
+    function switchTradeType(type) {
+      tradeType = type;
+      document.getElementById('modalTitle').textContent = (type === 'buy' ? '买入 ' : '卖出 ') + currentSymbol;
+      document.getElementById('confirmTradeBtn').textContent = (type === 'buy' ? '确认买入 ' : '确认卖出 ') + currentSymbol;
+      document.getElementById('confirmTradeBtn').className = 'confirm-btn ' + type;
+
+      if (type === 'buy') {
+        document.getElementById('tradeBuyBtn').classList.add('active', 'buy');
+        document.getElementById('tradeSellBtn').classList.remove('active', 'sell');
+      } else {
+        document.getElementById('tradeSellBtn').classList.add('active', 'sell');
+        document.getElementById('tradeBuyBtn').classList.remove('active', 'buy');
+      }
+    }
+
+    function updateEstimate() {
+      var qty = parseInt(document.getElementById('tradeQty').value) || 0;
+      var price = parseFloat(document.getElementById('tradePrice').value) || 0;
+      document.getElementById('estAmount').textContent = '$' + (qty * price).toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2});
+    }
+
+    document.getElementById('tradeQty').addEventListener('input', updateEstimate);
+    document.getElementById('tradePrice').addEventListener('input', updateEstimate);
+
+    function confirmTrade() {
+      var qty = parseInt(document.getElementById('tradeQty').value) || 0;
+      var price = parseFloat(document.getElementById('tradePrice').value) || 0;
+      var total = qty * price;
+
+      closeModal();
+      showToast(
+        (tradeType === 'buy' ? '✅ 买入 ' : '🔴 卖出 ') +
+        currentSymbol + ' ' + qty + '股 @ $' + price.toFixed(2) +
+        ' 总计 $' + total.toLocaleString()
+      );
+    }
+
+    document.getElementById('tradeModal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    function closeModal() {
+      document.getElementById('tradeModal').classList.remove('show');
+    }
+
+    function switchWatchlistTab(el) {
+      document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+      el.classList.add('active');
+      showToast('已切换: ' + el.textContent);
+    }
+
+    function switchTab(el) {
+      document.querySelectorAll('.tab-item').forEach(function(t) { t.classList.remove('active'); });
+      el.classList.add('active');
+    }
+
+    function toggleBalance() {
+      var val = document.querySelector('.portfolio-value');
+      var eye = document.getElementById('eyeBtn');
+      if (val.textContent === '******') {
+        val.textContent = '$128,456.32';
+        eye.innerHTML = '<i class="ri-eye-line"></i>';
+      } else {
+        val.textContent = '******';
+        eye.innerHTML = '<i class="ri-eye-off-line"></i>';
+      }
+    }
+
+    var toastTimer;
+    function showToast(msg) {
+      var el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2500);
+    }
+
+    renderStockList();
+  </script>
+</body>
+</html>

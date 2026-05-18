@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo 演示 - App Design Pro Max Skill</title>
+  <meta name="description" content="交互组件演示页面，验证设计系统的各种组件效果">
+  <meta name="theme-color" content="#0A0A0F">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.0.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #6C5CE7;
+      --secondary: #00D2FF;
+      --gradient: linear-gradient(135deg, #6C5CE7, #00D2FF);
+      --bg-deep: #0A0A0F;
+      --bg-surface: #12121A;
+      --bg-elevated: #1A1A26;
+      --border-subtle: rgba(255,255,255,0.06);
+      --border-medium: rgba(255,255,255,0.10);
+      --text-primary: #F0F0F0;
+      --text-secondary: #8888A0;
+      --text-muted: #5C5C72;
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+    }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    nav {
+      padding: 16px 0; border-bottom: 1px solid var(--border-subtle);
+      position: sticky; top: 0; background: var(--bg-deep); z-index: 100;
+    }
+    nav .container { display: flex; justify-content: space-between; align-items: center; }
+    nav a { color: var(--text-secondary); text-decoration: none; font-size: 14px; }
+    nav a:hover { color: var(--text-primary); }
+    nav .logo { font-weight: 700; font-size: 18px; color: var(--text-primary); }
+    nav .logo span { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .hero { padding: 48px 0; text-align: center; }
+    .hero h1 { font-size: 32px; font-weight: 800; margin-bottom: 12px; }
+    .hero p { color: var(--text-secondary); max-width: 500px; margin: 0 auto; }
+
+    .section { padding: 40px 0; border-bottom: 1px solid var(--border-subtle); }
+    .section:last-child { border-bottom: none; }
+    .section-title { font-size: 20px; font-weight: 700; margin-bottom: 24px; }
+
+    .demo-box {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px;
+    }
+    .demo-box:hover { border-color: var(--border-medium); }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab {
+      padding: 8px 16px; border-radius: var(--radius-sm);
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      color: var(--text-secondary); font-size: 13px; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab:hover { background: rgba(255,255,255,0.05); }
+    .tab.active { background: var(--gradient); color: #fff; border: none; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      padding: 12px 24px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      border: none; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--gradient); color: #fff; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(108,92,231,0.4); }
+    .btn-secondary { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+    .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+    .btn-outline { background: transparent; color: var(--text-primary); border: 1px solid var(--border-medium); }
+    .btn-outline:hover { border-color: var(--primary); }
+    .btn-sm { padding: 8px 16px; font-size: 12px; }
+    .btn-lg { padding: 16px 32px; font-size: 16px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .input-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .input-wrap { flex: 1; min-width: 200px; }
+    .input {
+      width: 100%; padding: 12px 14px; border-radius: var(--radius-sm);
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      color: var(--text-primary); font-size: 14px;
+    }
+    .input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(108,92,231,0.2); }
+    .input::placeholder { color: var(--text-muted); }
+    .input.error { border-color: #FB7185; }
+    .input.success { border-color: #6EE7B7; }
+    .input:disabled { opacity: 0.5; }
+    .input-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; display: block; }
+    .input-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 20px; transition: all 0.3s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--border-medium); }
+    .card-icon { font-size: 32px; margin-bottom: 12px; }
+    .card-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .card-desc { font-size: 12px; color: var(--text-secondary); }
+    .card-value { font-size: 24px; font-weight: 700; color: #6EE7B7; margin-bottom: 4px; }
+    .card-label { font-size: 11px; color: var(--text-muted); }
+    .card-gradient { background: linear-gradient(135deg, rgba(108,92,231,0.1), rgba(0,210,255,0.1)); }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      padding: 4px 12px; border-radius: 100px; font-size: 12px; font-weight: 500;
+    }
+    .badge-primary { background: rgba(108,92,231,0.15); color: #A78BFA; }
+    .badge-success { background: rgba(110,231,183,0.15); color: #6EE7B7; }
+    .badge-warning { background: rgba(251,191,36,0.15); color: #FCD34D; }
+    .badge-error { background: rgba(251,113,133,0.15); color: #FB7185; }
+    .badge-outline { background: transparent; border: 1px solid var(--border-medium); color: var(--text-secondary); }
+
+    .switch-row { display: flex; align-items: center; gap: 16px; }
+    .switch {
+      width: 44px; height: 24px; border-radius: 12px;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      position: relative; cursor: pointer;
+    }
+    .switch::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 16px; height: 16px; border-radius: 50%; background: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .switch.active { background: var(--primary); border-color: var(--primary); }
+    .switch.active::after { left: 23px; background: #fff; }
+
+    .progress-bar {
+      height: 8px; border-radius: 4px; background: var(--bg-elevated);
+      overflow: hidden; margin-bottom: 8px;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 4px; background: var(--gradient);
+      transition: width 0.6s ease;
+    }
+
+    .rating { display: flex; gap: 4px; font-size: 24px; }
+    .rating .star { cursor: pointer; transition: color 0.2s; }
+    .rating .star.filled { color: #FCD34D; }
+    .rating .star:hover { color: #FCD34D; }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000; opacity: 0; visibility: hidden;
+      transition: all 0.3s;
+    }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+    .modal {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 24px; width: 90%; max-width: 400px;
+      transform: scale(0.9); transition: transform 0.3s;
+    }
+    .modal-overlay.active .modal { transform: scale(1); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-title { font-size: 18px; font-weight: 700; }
+    .modal-close { background: none; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; }
+    .modal-body { color: var(--text-secondary); font-size: 14px; }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm); padding: 16px 20px;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      opacity: 0; transform: translateY(20px); transition: all 0.3s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast-success { border-left: 4px solid #6EE7B7; }
+    .toast-error { border-left: 4px solid #FB7185; }
+
+    .accordion { border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: hidden; }
+    .accordion-item { border-bottom: 1px solid var(--border-subtle); }
+    .accordion-item:last-child { border-bottom: none; }
+    .accordion-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px; cursor: pointer; background: transparent; border: none;
+      width: 100%; text-align: left; font-size: 14px; font-weight: 600;
+    }
+    .accordion-header:hover { background: rgba(255,255,255,0.02); }
+    .accordion-header::after { content: '+'; font-size: 18px; color: var(--text-muted); transition: transform 0.2s; }
+    .accordion-item.active .accordion-header::after { transform: rotate(45deg); }
+    .accordion-body { padding: 0 16px; max-height: 0; overflow: hidden; transition: max-height 0.3s; }
+    .accordion-item.active .accordion-body { padding-bottom: 16px; max-height: 100px; }
+
+    footer { padding: 32px 0; text-align: center; color: var(--text-muted); font-size: 13px; }
+    footer a { color: var(--text-secondary); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="index.html" class="logo"><span>App</span>Design Pro</a>
+      <a href="index.html">← 返回首页</a>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <h1>交互 Demo 演示</h1>
+    <p>点击下方组件体验交互效果，所有组件均来自设计系统的真实实现</p>
+  </div>
+
+  <div class="container">
+    <section class="section">
+      <h2 class="section-title">按钮组件</h2>
+      <div class="demo-box">
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="showToast('success', '主按钮被点击！')">Primary Button</button>
+          <button class="btn btn-secondary" onclick="showToast('success', '次按钮被点击！')">Secondary Button</button>
+          <button class="btn btn-outline" onclick="showToast('success', '边框按钮被点击！')">Outline Button</button>
+          <button class="btn btn-primary btn-sm" onclick="showToast('success', '小按钮被点击！')">Small</button>
+          <button class="btn btn-primary btn-lg" onclick="showToast('success', '大按钮被点击！')">Large Button</button>
+          <button class="btn btn-secondary" disabled>Disabled</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">输入框组件</h2>
+      <div class="demo-box">
+        <div class="input-row">
+          <div class="input-wrap">
+            <label class="input-label">普通输入框</label>
+            <input type="text" class="input" placeholder="请输入内容..." />
+          </div>
+          <div class="input-wrap">
+            <label class="input-label">聚焦状态</label>
+            <input type="text" class="input" placeholder="已聚焦..." id="focusInput" />
+          </div>
+          <div class="input-wrap">
+            <label class="input-label">错误状态</label>
+            <input type="text" class="input error" placeholder="输入有误..." />
+            <div class="input-hint">请检查输入内容</div>
+          </div>
+          <div class="input-wrap">
+            <label class="input-label">成功状态</label>
+            <input type="text" class="input success" placeholder="输入正确！" />
+          </div>
+          <div class="input-wrap">
+            <label class="input-label">禁用状态</label>
+            <input type="text" class="input" placeholder="禁用状态..." disabled />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">卡片组件</h2>
+      <div class="card-grid">
+        <div class="card" onclick="showToast('success', '卡片 1 被点击！')">
+          <div class="card-icon">📊</div>
+          <div class="card-title">数据分析</div>
+          <div class="card-desc">实时数据监控与分析</div>
+        </div>
+        <div class="card card-gradient" onclick="showToast('success', '卡片 2 被点击！')">
+          <div class="card-value">$12,345</div>
+          <div class="card-label">本月收入</div>
+        </div>
+        <div class="card" onclick="showToast('success', '卡片 3 被点击！')">
+          <div class="card-icon">📈</div>
+          <div class="card-title">增长趋势</div>
+          <div class="card-desc">同比增长 +23.5%</div>
+        </div>
+        <div class="card" onclick="showToast('success', '卡片 4 被点击！')">
+          <div class="card-icon">👥</div>
+          <div class="card-title">用户管理</div>
+          <div class="card-desc">管理平台用户</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">徽章组件</h2>
+      <div class="demo-box">
+        <div class="badge-row">
+          <span class="badge badge-primary">Primary</span>
+          <span class="badge badge-success">Success</span>
+          <span class="badge badge-warning">Warning</span>
+          <span class="badge badge-error">Error</span>
+          <span class="badge badge-outline">Outline</span>
+          <span class="badge badge-primary">New</span>
+          <span class="badge badge-success">Updated</span>
+          <span class="badge badge-warning">Pending</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">开关组件</h2>
+      <div class="demo-box">
+        <div class="switch-row">
+          <span style="color: var(--text-secondary); font-size: 14px;">开关关闭</span>
+          <div class="switch" onclick="toggleSwitch(this)"></div>
+          <span style="color: var(--text-secondary); font-size: 14px;">开关开启</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">进度条</h2>
+      <div class="demo-box">
+        <div>75% 完成</div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 75%"></div>
+        </div>
+        <div style="margin-top: 16px;">
+          <div>30% 完成</div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 30%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">评分组件</h2>
+      <div class="demo-box">
+        <div class="rating" id="rating">
+          <span class="star" data-value="1">★</span>
+          <span class="star" data-value="2">★</span>
+          <span class="star" data-value="3">★</span>
+          <span class="star" data-value="4">★</span>
+          <span class="star" data-value="5">★</span>
+        </div>
+        <div style="margin-top: 12px; color: var(--text-secondary); font-size: 13px;">点击星星进行评分</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">模态框</h2>
+      <div class="demo-box">
+        <button class="btn btn-primary" onclick="openModal()">打开模态框</button>
+      </div>
+      <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+          <div class="modal-header">
+            <span class="modal-title">模态框标题</span>
+            <button class="modal-close" onclick="closeModal()">×</button>
+          </div>
+          <div class="modal-body">
+            这是一个模态框示例，点击关闭按钮或点击背景可以关闭。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">手风琴组件</h2>
+      <div class="demo-box">
+        <div class="accordion">
+          <div class="accordion-item">
+            <button class="accordion-header" onclick="toggleAccordion(this)">什么是设计系统？</button>
+            <div class="accordion-body">设计系统是一套可复用的组件、样式和规范的集合，用于构建一致的用户界面。</div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-header" onclick="toggleAccordion(this)">如何使用这些组件？</button>
+            <div class="accordion-body">您可以通过加载 App Design Pro Max Skill 模块到 AI 对话中，获取各种框架的代码输出。</div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-header" onclick="toggleAccordion(this)">支持哪些框架？</button>
+            <div class="accordion-body">支持 React、Vue、SwiftUI、Jetpack Compose、Flutter 等主流框架。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">标签页组件</h2>
+      <div class="demo-box">
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab(this, 'tab1')">标签页 1</button>
+          <button class="tab" onclick="switchTab(this, 'tab2')">标签页 2</button>
+          <button class="tab" onclick="switchTab(this, 'tab3')">标签页 3</button>
+        </div>
+        <div id="tabContent" style="margin-top: 16px; color: var(--text-secondary);">
+          这是标签页 1 的内容。点击其他标签页查看不同内容。
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <footer>
+    <p>App Design Pro Max Skill v2.0 | <a href="index.html">返回首页</a></p>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('focusInput').focus();
+    });
+
+    function toggleSwitch(el) {
+      el.classList.toggle('active');
+      showToast(el.classList.contains('active') ? 'success' : 'error', 
+        el.classList.contains('active') ? '开关已开启' : '开关已关闭');
+    }
+
+    function toggleAccordion(el) {
+      var item = el.parentElement;
+      item.classList.toggle('active');
+    }
+
+    function switchTab(el, tabId) {
+      document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+      el.classList.add('active');
+      var content = document.getElementById('tabContent');
+      var contents = {
+        'tab1': '这是标签页 1 的内容。点击其他标签页查看不同内容。',
+        'tab2': '这是标签页 2 的内容。您可以在这里放置更多信息。',
+        'tab3': '这是标签页 3 的内容。支持多标签切换展示。'
+      };
+      content.textContent = contents[tabId];
+      showToast('success', '已切换到' + el.textContent);
+    }
+
+    function openModal() {
+      document.getElementById('modalOverlay').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('active');
+    }
+
+    document.getElementById('modalOverlay').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    var toast = document.getElementById('toast');
+    function showToast(type, message) {
+      toast.textContent = message;
+      toast.className = 'toast show toast-' + type;
+      setTimeout(function() { toast.classList.remove('show'); }, 3000);
+    }
+
+    var rating = document.getElementById('rating');
+    rating.addEventListener('click', function(e) {
+      var target = e.target;
+      if (target.classList.contains('star')) {
+        var value = parseInt(target.dataset.value);
+        document.querySelectorAll('.star').forEach(function(s, i) {
+          s.classList.toggle('filled', i < value);
+        });
+        showToast('success', '已评分：' + value + ' 星');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Design Pro Max Skill v2.1</title>
+  <meta name="description" content="体系化移动端 UI/UX 设计工程标准 — 从核心原则到生产级代码的完整链路">
+  <meta name="theme-color" content="#030712">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" rel="stylesheet">
+  <style>
+    /* ============================================
+       DESIGN TOKENS
+       ============================================ */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --accent-a: #7C3AED;
+      --accent-b: #06B6D4;
+      --accent-c: #F43F5E;
+      --gradient-primary: linear-gradient(135deg, #7C3AED 0%, #06B6D4 100%);
+      --gradient-warm: linear-gradient(135deg, #F43F5E 0%, #F97316 100%);
+      --gradient-cool: linear-gradient(135deg, #7C3AED 0%, #3B82F6 100%);
+      --gradient-glow: linear-gradient(135deg, #7C3AED 0%, #06B6D4 50%, #22C55E 100%);
+
+      --bg-void: #030712;
+      --bg-base: #0A0A14;
+      --bg-layer: #111122;
+      --bg-raised: #181830;
+      --bg-card: #1C1C38;
+      --bg-glass: rgba(28,28,56,0.60);
+
+      --border-hairline: rgba(255,255,255,0.04);
+      --border-subtle: rgba(255,255,255,0.07);
+      --border-default: rgba(255,255,255,0.12);
+      --border-strong: rgba(255,255,255,0.18);
+      --border-glow: rgba(124,58,237,0.30);
+
+      --text-headline: #F8FAFC;
+      --text-primary: #E2E8F0;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --text-placeholder: #475569;
+
+      --space-xs: 4px; --space-sm: 8px; --space-md: 16px;
+      --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px; --space-3xl: 64px;
+
+      --radius-sm: 6px; --radius-md: 12px; --radius-lg: 20px; --radius-xl: 28px;
+      --radius-full: 999px;
+
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.4), 0 0 0 1px rgba(124,58,237,0.05);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(124,58,237,0.08);
+      --shadow-glow: 0 0 60px rgba(124,58,237,0.15), 0 0 120px rgba(6,182,212,0.08);
+      --shadow-card: 0 0 0 1px rgba(255,255,255,0.05), 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-void);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(124,58,237,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 50% at 80% 100%, rgba(6,182,212,0.04) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 50%, rgba(244,63,94,0.03) 0%, transparent 70%);
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; position: relative; }
+    @media (max-width: 768px) { .container { padding: 0 16px; } }
+
+    /* ============================================
+       GLOBAL ATOMS
+       ============================================ */
+    .tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: var(--radius-full);
+      font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+      backdrop-filter: blur(8px);
+    }
+    .tag-purple { background: rgba(124,58,237,0.18); color: #C4B5FD; border: 1px solid rgba(124,58,237,0.20); }
+    .tag-cyan { background: rgba(6,182,212,0.14); color: #67E8F9; border: 1px solid rgba(6,182,212,0.16); }
+    .tag-amber { background: rgba(251,191,36,0.14); color: #FCD34D; border: 1px solid rgba(251,191,36,0.16); }
+
+    .section-label {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 2.5px;
+      color: #A78BFA; margin-bottom: 14px;
+    }
+    .section-label::before {
+      content: ''; width: 28px; height: 2px;
+      background: var(--gradient-primary); border-radius: 2px;
+    }
+    .section-title {
+      font-size: clamp(28px, 5vw, 54px); font-weight: 800;
+      line-height: 1.12; letter-spacing: -1.5px; margin-bottom: 16px;
+      color: var(--text-headline);
+    }
+    .section-title .highlight {
+      background: var(--gradient-primary);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .section-desc {
+      font-size: clamp(15px, 1.8vw, 18px); color: var(--text-secondary);
+      max-width: 600px; line-height: 1.75;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 28px; border-radius: var(--radius-md);
+      font-size: 15px; font-weight: 600; letter-spacing: 0.2px;
+      cursor: pointer; transition: all 0.25s cubic-bezier(0.4,0,0.2,1); text-decoration: none; border: none;
+    }
+    .btn-primary {
+      background: var(--gradient-primary); color: #fff;
+      box-shadow: 0 4px 24px rgba(124,58,237,0.35), 0 0 0 1px rgba(255,255,255,0.05);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(124,58,237,0.45), 0 0 0 1px rgba(255,255,255,0.10); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.04); color: var(--text-primary);
+      border: 1px solid var(--border-default); backdrop-filter: blur(8px);
+    }
+    .btn-ghost:hover {
+      background: rgba(255,255,255,0.08); border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .btn-sm { padding: 10px 20px; font-size: 13px; border-radius: var(--radius-sm); }
+
+    .reveal { opacity: 0; transform: translateY(32px); transition: all 0.7s cubic-bezier(0.16,1,0.3,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .section-header { text-align: center; margin-bottom: 56px; }
+    .section-header .section-desc { margin: 0 auto; }
+
+    /* ============================================
+       NAVIGATION
+       ============================================ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 14px 0; transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+    nav.scrolled {
+      background: rgba(10,10,20,0.82); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+      border-bottom: 1px solid var(--border-hairline); padding: 10px 0;
+    }
+    nav .container { display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px;
+      text-decoration: none; color: var(--text-headline); letter-spacing: -0.3px;
+    }
+    .nav-logo .logo-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--gradient-primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px; color: #fff;
+      box-shadow: 0 2px 12px rgba(124,58,237,0.4);
+    }
+    .nav-links { display: flex; align-items: center; gap: 36px; list-style: none; }
+    .nav-links a {
+      color: var(--text-secondary); text-decoration: none;
+      font-size: 14px; font-weight: 500; transition: color 0.25s; position: relative;
+    }
+    .nav-links a:hover { color: var(--text-headline); }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px;
+      background: var(--gradient-primary); transition: width 0.3s cubic-bezier(0.4,0,0.2,1); border-radius: 2px;
+    }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-toggle {
+      display: none; background: none; border: none;
+      color: var(--text-primary); font-size: 24px; cursor: pointer;
+    }
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none; position: fixed; top: 60px; left: 0; right: 0;
+        background: rgba(10,10,20,0.96); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+        padding: 24px; flex-direction: column; gap: 18px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .nav-links.open { display: flex; }
+      .nav-toggle { display: block; }
+    }
+
+    /* ============================================
+       HERO
+       ============================================ */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center; position: relative;
+      padding: 120px 0 80px; overflow: hidden;
+    }
+    .hero-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .hero-bg .orb { position: absolute; border-radius: 50%; filter: blur(100px); }
+    .hero-bg .orb:nth-child(1) {
+      width: 600px; height: 600px; background: #7C3AED;
+      top: -250px; right: -120px; opacity: 0.25;
+      animation: orbFloat 22s ease-in-out infinite;
+    }
+    .hero-bg .orb:nth-child(2) {
+      width: 450px; height: 450px; background: #06B6D4;
+      bottom: -180px; left: -100px; opacity: 0.18;
+      animation: orbFloat 26s ease-in-out infinite reverse;
+    }
+    .hero-bg .orb:nth-child(3) {
+      width: 350px; height: 350px; background: #F43F5E;
+      top: 35%; left: 45%; opacity: 0.10;
+      animation: orbFloat 18s ease-in-out infinite;
+    }
+    @keyframes orbFloat {
+      0%,100% { transform: translate(0,0) scale(1); }
+      25% { transform: translate(60px,-60px) scale(1.12); }
+      50% { transform: translate(-40px,50px) scale(0.94); }
+      75% { transform: translate(70px,30px) scale(1.06); }
+    }
+    .hero-grid { display: flex; gap: 60px; align-items: center; position: relative; z-index: 1; }
+    .hero-content { flex: 1; }
+    .hero-title {
+      font-size: clamp(38px, 7vw, 76px); font-weight: 900;
+      line-height: 1.04; letter-spacing: -2.5px; margin-bottom: 22px;
+      color: var(--text-headline);
+    }
+    .hero-title .gradient-text {
+      background: var(--gradient-primary);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-desc {
+      font-size: clamp(16px, 2vw, 20px); color: var(--text-secondary);
+      max-width: 520px; line-height: 1.75; margin-bottom: 36px;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero-visual { flex: 1; max-width: 520px; }
+    .hero-card {
+      background: var(--bg-glass); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg); padding: 32px; position: relative; overflow: hidden;
+      backdrop-filter: blur(16px); box-shadow: var(--shadow-lg);
+    }
+    .hero-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--gradient-primary);
+    }
+    .hero-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+    .hero-stat {
+      background: rgba(255,255,255,0.03); border-radius: var(--radius-sm);
+      padding: 15px; border: 1px solid var(--border-hairline);
+      transition: all 0.25s;
+    }
+    .hero-stat:hover { background: rgba(124,58,237,0.05); border-color: var(--border-subtle); }
+    .hero-stat-num {
+      font-size: 26px; font-weight: 800; margin-bottom: 2px;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-stat-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+    .hero-code {
+      background: var(--bg-base); border-radius: var(--radius-sm);
+      padding: 16px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      line-height: 1.7; overflow-x: auto; margin-top: 16px; border: 1px solid var(--border-hairline);
+    }
+    .code-comment { color: #64748B; }
+    .code-keyword { color: #C4B5FD; }
+    .code-string { color: #5EEAD4; }
+    .code-attr { color: #FCD34D; }
+    .code-tag { color: #FDA4AF; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    @media (max-width: 968px) { .hero-grid { flex-direction: column; gap: 40px; } .hero-visual { max-width: 100%; } }
+    @media (max-width: 480px) {
+      .hero-card-grid { grid-template-columns: 1fr; }
+      .hero { padding: 100px 0 60px; }
+    }
+
+    /* Scroll Indicator */
+    .scroll-indicator {
+      position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: var(--text-muted); font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+      animation: scrollBounce 2.5s ease-in-out infinite; cursor: pointer; font-weight: 600;
+    }
+    .scroll-indicator .mouse {
+      width: 22px; height: 38px; border-radius: 12px; border: 2px solid var(--text-muted); position: relative;
+    }
+    .scroll-indicator .mouse::before {
+      content: ''; position: absolute; top: 7px; left: 50%; transform: translateX(-50%);
+      width: 3px; height: 8px; background: #A78BFA; border-radius: 2px;
+      animation: scrollDot 2.5s ease-in-out infinite;
+    }
+    @keyframes scrollBounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-10px); } }
+    @keyframes scrollDot { 0%,100% { opacity: 1; transform: translateX(-50%) translateY(0); } 50% { opacity: 0.2; transform: translateX(-50%) translateY(10px); } }
+
+    /* ============================================
+       FEATURES
+       ============================================ */
+    .features { padding: 100px 0; }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .feature-card {
+      background: var(--bg-layer); border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg); padding: 28px; transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+      cursor: default; position: relative; overflow: hidden;
+    }
+    .feature-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), rgba(124,58,237,0.06) 0%, transparent 70%);
+      opacity: 0; transition: opacity 0.4s;
+    }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-card::after {
+      content: ''; position: absolute; top: 0; left: 0; width: 0; height: 2px;
+      background: var(--gradient-primary); transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+    .feature-card:hover { border-color: var(--border-subtle); transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .feature-card:hover::after { width: 100%; }
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, rgba(124,58,237,0.20), rgba(6,182,212,0.10));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; margin-bottom: 16px;
+      border: 1px solid rgba(124,58,237,0.15);
+    }
+    .feature-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.2px; }
+    .feature-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+    .feature-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 14px; }
+    .feature-tags span {
+      font-size: 10px; padding: 3px 8px; border-radius: var(--radius-full);
+      background: rgba(255,255,255,0.03); color: var(--text-muted); border: 1px solid var(--border-hairline);
+      font-weight: 500;
+    }
+    @media (max-width: 968px) { .features-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .features-grid { grid-template-columns: 1fr; } }
+
+    /* ============================================
+       PRESETS
+       ============================================ */
+    .presets { padding: 100px 0; }
+    .presets-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 48px; gap: 24px; }
+    @media (max-width: 768px) { .presets-header { flex-direction: column; align-items: flex-start; } }
+    .presets-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 968px) { .presets-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .presets-grid { grid-template-columns: 1fr; } }
+    .preset-card {
+      background: var(--bg-layer); border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md); padding: 22px; transition: all 0.3s cubic-bezier(0.4,0,0.2,1); cursor: default;
+    }
+    .preset-card:hover { transform: translateY(-4px); border-color: var(--border-subtle); box-shadow: var(--shadow-md); }
+    .preset-bar {
+      width: 100%; height: 90px; border-radius: var(--radius-sm);
+      margin-bottom: 14px; position: relative; overflow: hidden;
+    }
+    .preset-bar .pseudo-bar {
+      position: absolute; bottom: 10px; border-radius: 4px;
+    }
+    .preset-bar .pseudo-bar:nth-child(1) { left: 10px; width: 28%; height: 36px; }
+    .preset-bar .pseudo-bar:nth-child(2) { left: 40%; width: 20%; height: 52px; }
+    .preset-bar .pseudo-bar:nth-child(3) { right: 10px; width: 24%; height: 24px; }
+    .preset-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.2px; }
+    .preset-card p { font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; line-height: 1.5; }
+    .preset-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+    .preset-tags span {
+      font-size:10px; padding: 2px 7px; border-radius: var(--radius-full);
+      background: rgba(255,255,255,0.03); color: var(--text-muted); border: 1px solid var(--border-hairline); font-weight: 500;
+    }
+
+    .preset-card:nth-child(1) .preset-bar { background: linear-gradient(135deg,#FFD000,#FF7E00); }
+    .preset-card:nth-child(1) .pseudo-bar { background: rgba(255,255,255,0.30); }
+    .preset-card:nth-child(2) .preset-bar { background: linear-gradient(135deg,#0A0A0A,#2C2C2C); }
+    .preset-card:nth-child(2) .pseudo-bar { background: rgba(197,164,78,0.60); }
+    .preset-card:nth-child(3) .preset-bar { background: linear-gradient(135deg,#FF6B6B,#FFD93D); }
+    .preset-card:nth-child(3) .pseudo-bar { background: rgba(255,255,255,0.35); }
+    .preset-card:nth-child(4) .preset-bar { background: linear-gradient(135deg,#001529,#1677FF); }
+    .preset-card:nth-child(4) .pseudo-bar { background: rgba(255,255,255,0.25); }
+    .preset-card:nth-child(5) .preset-bar { background: linear-gradient(135deg,#4A7C59,#E9EDC9); }
+    .preset-card:nth-child(5) .pseudo-bar { background: rgba(255,255,255,0.30); }
+    .preset-card:nth-child(6) .preset-bar { background: linear-gradient(135deg,#FDF6EC,#C0392B); }
+    .preset-card:nth-child(6) .pseudo-bar { background: rgba(44,44,44,0.15); }
+    .preset-card:nth-child(7) .preset-bar { background: linear-gradient(135deg,#2196F3,#4CAF50); }
+    .preset-card:nth-child(7) .pseudo-bar { background: rgba(255,255,255,0.30); }
+    .preset-card:nth-child(8) .preset-bar { background: linear-gradient(135deg,#0D0D1A,#00FFD1); }
+    .preset-card:nth-child(8) .pseudo-bar { background: rgba(0,255,209,0.35); }
+
+    /* ============================================
+       MODULES
+       ============================================ */
+    .modules { padding: 100px 0; }
+    .module-list { display: flex; flex-direction: column; max-width: 800px; margin: 0 auto; }
+    .module-item {
+      display: flex; align-items: center; gap: 20px;
+      padding: 18px 0; border-bottom: 1px solid var(--border-hairline);
+      transition: all 0.3s; cursor: default;
+    }
+    .module-item:last-child { border-bottom: none; }
+    .module-item:hover { padding-left: 12px; }
+    .module-num {
+      font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600;
+      color: #A78BFA; width: 32px; flex-shrink: 0;
+    }
+    .module-info { flex: 1; }
+    .module-info h4 { font-size: 15px; font-weight: 600; margin-bottom: 2px; letter-spacing: -0.2px; }
+    .module-info p { font-size: 13px; color: var(--text-secondary); }
+    .module-badge {
+      font-size: 10px; padding: 3px 10px; border-radius: var(--radius-full); font-weight: 600; flex-shrink: 0;
+    }
+    .module-badge.new { background: rgba(124,58,237,0.15); color: #C4B5FD; border: 1px solid rgba(124,58,237,0.20); }
+    .module-badge.core { background: rgba(6,182,212,0.12); color: #67E8F9; border: 1px solid rgba(6,182,212,0.16); }
+    .module-badge.enhanced { background: rgba(251,191,36,0.12); color: #FCD34D; border: 1px solid rgba(251,191,36,0.16); }
+
+    /* ============================================
+       CASES (DEMO)
+       ============================================ */
+    .cases { padding: 100px 0; }
+    .cases-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 48px; }
+    @media (max-width: 1100px) { .cases-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .cases-grid { grid-template-columns: 1fr; } }
+    .case-card-link { text-decoration: none; color: inherit; }
+    .case-card {
+      background: var(--bg-layer); border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md); overflow: hidden; transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+    .case-card:hover { transform: translateY(-4px); border-color: rgba(124,58,237,0.4); box-shadow: var(--shadow-md); }
+    .case-visual {
+      height: 180px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+      background: linear-gradient(135deg, rgba(124,58,237,0.05), rgba(6,182,212,0.05));
+    }
+    .demo-card {
+      width: 200px; background: var(--bg-card); border-radius: 12px;
+      border: 1px solid var(--border-subtle); overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .demo-header {
+      display: flex; align-items: center; gap: 6px; padding: 8px 12px;
+      background: rgba(0,0,0,0.25); border-bottom: 1px solid var(--border-hairline);
+    }
+    .demo-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .demo-dot:nth-child(1) { background: #FF5F57; }
+    .demo-dot:nth-child(2) { background: #FEBC2E; }
+    .demo-dot:nth-child(3) { background: #28C840; }
+    .demo-title { margin-left: auto; font-size: 10px; color: var(--text-muted); }
+    .demo-body { padding: 14px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .input-group { margin-bottom: 8px; }
+    .card-showcase { display: flex; justify-content: center; }
+    .card-small {
+      width: 100%; padding: 12px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(124,58,237,0.10), rgba(6,182,212,0.05));
+      border: 1px solid rgba(124,58,237,0.10); text-align: center;
+    }
+    .card-icon { font-size: 24px; margin-bottom: 8px; }
+    .card-value { font-size: 14px; font-weight: 700; color: #5EEAD4; }
+    .card-label { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+    .case-body { padding: 22px; }
+    .case-body h4 { font-size: 16px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.2px; }
+    .case-body p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 12px; }
+    .case-metrics { display: flex; gap: 8px; }
+    .case-metric {
+      background: rgba(255,255,255,0.02); border-radius: 6px; padding: 8px 12px; text-align: center; flex: 1;
+      border: 1px solid var(--border-hairline);
+    }
+    .case-metric .num { font-size: 15px; font-weight: 700; color: #5EEAD4; }
+    .case-metric .label {
+      font-size: 10px; color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: 0.5px; margin-top: 2px; font-weight: 500;
+    }
+    .case-card:nth-child(1) .case-visual { background: linear-gradient(135deg,rgba(30,58,95,0.15),rgba(21,42,69,0.10)); }
+    .case-card:nth-child(2) .case-visual { background: linear-gradient(135deg,rgba(74,156,110,0.08),rgba(72,180,120,0.04)); }
+    .case-card:nth-child(3) .case-visual { background: linear-gradient(135deg,rgba(34,197,94,0.08),rgba(20,83,45,0.05)); }
+    .case-card:nth-child(4) .case-visual { background: linear-gradient(135deg,rgba(124,58,237,0.08),rgba(6,182,212,0.05)); }
+
+    /* ============================================
+       INSTALL & USAGE
+       ============================================ */
+    .install { padding: 100px 0; }
+    .install-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 48px; }
+    @media (max-width: 968px) { .install-grid { grid-template-columns: 1fr; } }
+    .install-card {
+      background: var(--bg-layer); border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md); padding: 28px; transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+      position: relative; overflow: hidden;
+    }
+    .install-card:hover { border-color: var(--border-subtle); transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .install-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--gradient-primary);
+    }
+    .install-step {
+      font-size: 11px; color: #67E8F9; font-weight: 700; margin-bottom: 14px;
+      text-transform: uppercase; letter-spacing: 1.5px;
+    }
+    .install-icon {
+      width: 48px; height: 48px; border-radius: var(--radius-sm); display: flex;
+      align-items: center; justify-content: center; font-size: 22px;
+      background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(6,182,212,0.08));
+      margin-bottom: 14px; border: 1px solid rgba(124,58,237,0.12);
+    }
+    .install-card h4 { font-size: 17px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.2px; }
+    .install-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 14px; }
+    .install-code {
+      background: var(--bg-base); border-radius: var(--radius-sm); padding: 12px 14px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.7;
+      color: #C4B5FD; border: 1px solid var(--border-hairline); overflow-x: auto;
+    }
+    .install-tip {
+      margin-top: 32px; padding: 16px 20px; border-radius: var(--radius-sm);
+      background: rgba(124,58,237,0.05); border: 1px solid rgba(124,58,237,0.10);
+      text-align: center; font-size: 13px; color: var(--text-secondary);
+    }
+    .scenario-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 32px; }
+    @media (max-width: 968px) { .scenario-grid { grid-template-columns: 1fr; } }
+    .scenario-item {
+      background: var(--bg-layer); border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm); padding: 18px; transition: all 0.25s;
+    }
+    .scenario-item:hover { border-color: var(--border-glow); background: var(--bg-raised); }
+    .scenario-goal {
+      font-size: 13px; font-weight: 700; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .scenario-goal .emoji { font-size: 18px; }
+    .scenario-files { display: flex; flex-wrap: wrap; gap: 4px; }
+    .scenario-file {
+      padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 600;
+      background: rgba(124,58,237,0.12); color: #C4B5FD;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .scenario-file.core { background: rgba(6,182,212,0.12); color: #67E8F9; }
+    .scenario-file.optional { background: rgba(255,255,255,0.03); color: var(--text-muted); border: 1px solid var(--border-hairline); }
+
+    /* ============================================
+       STATS
+       ============================================ */
+    .stats { padding: 80px 0; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: center; }
+    @media (max-width: 768px) { .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
+    .stat-item .num {
+      font-size: 44px; font-weight: 900;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; line-height: 1;
+    }
+    .stat-item .label { font-size: 14px; color: var(--text-secondary); margin-top: 8px; font-weight: 600; }
+    .stat-item .sublabel { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ============================================
+       CTA
+       ============================================ */
+    .cta { padding: 100px 0; text-align: center; }
+    .cta-box {
+      background: var(--bg-layer); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg); padding: 60px; max-width: 800px; margin: 0 auto;
+      position: relative; overflow: hidden;
+    }
+    .cta-box::before {
+      content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+      background: radial-gradient(circle at center, rgba(124,58,237,0.25) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .cta-box .section-title { font-size: clamp(28px, 4vw, 44px); }
+    .cta-box .section-desc { margin: 16px auto 32px; }
+    .cta-links {
+      display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; position: relative; z-index: 1;
+    }
+    .cta-copy {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 24px; font-size: 13px; color: var(--text-muted);
+      background: rgba(255,255,255,0.03); padding: 8px 16px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline); cursor: pointer; transition: all 0.3s;
+    }
+    .cta-copy:hover { border-color: var(--border-glow); color: #C4B5FD; }
+    @media (max-width: 600px) { .cta-box { padding: 32px 20px; } }
+
+    /* ============================================
+       FOOTER
+       ============================================ */
+    footer { padding: 48px 0; border-top: 1px solid var(--border-hairline); }
+    .footer-grid { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a {
+      color: var(--text-muted); text-decoration: none; font-size: 13px; transition: color 0.25s;
+    }
+    .footer-links a:hover { color: var(--text-secondary); }
+    .footer-text { font-size: 13px; color: var(--text-muted); }
+    @media (max-width: 600px) { .footer-grid { flex-direction: column; text-align: center; } }
+  </style>
+</head>
+<body>
+
+<nav id="navbar">
+  <div class="container">
+    <a href="#" class="nav-logo">
+      <span class="logo-icon">&#9670;</span>
+      AppDesign Pro
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#features">特点</a></li>
+      <li><a href="#install">安装使用</a></li>
+      <li><a href="#presets">风格预设</a></li>
+      <li><a href="#modules">模块</a></li>
+      <li><a href="#cases">案例</a></li>
+      <li><a href="https://github.com" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="#cta" class="btn btn-primary btn-sm">立即使用</a></li>
+    </ul>
+    <button class="nav-toggle" id="navToggle" aria-label="切换导航菜单">
+      <i class="ph ph-list"></i>
+    </button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg">
+    <div class="orb"></div>
+    <div class="orb"></div>
+    <div class="orb"></div>
+  </div>
+  <div class="container hero-grid">
+    <div class="hero-content reveal">
+      <div class="badges">
+        <span class="tag tag-purple">&#9670; v2.1 设计系统升级</span>
+        <span class="tag tag-cyan">11 个模块</span>
+        <span class="tag tag-amber">16 种风格预设</span>
+      </div>
+      <h1 class="hero-title">
+        <span class="gradient-text">App Design</span><br>
+        Pro Max <span class="gradient-text">Skill</span>
+      </h1>
+      <p class="hero-desc">
+        一个体系化的移动端 UI/UX 设计工程标准 — 从核心原则到生产级代码的完整链路。
+        覆盖 iOS、Android、React Native、Flutter，让 AI 输出工业级代码。
+      </p>
+      <div class="hero-actions">
+        <a href="#presets" class="btn btn-primary">
+          <i class="ph ph-rocket-launch"></i> 探索风格预设
+        </a>
+        <a href="#modules" class="btn btn-ghost">
+          <i class="ph ph-squares-four"></i> 查看模块
+        </a>
+      </div>
+    </div>
+    <div class="hero-visual reveal">
+      <div class="hero-card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <span style="width:12px;height:12px;border-radius:50%;background:#FF5F57;"></span>
+          <span style="width:12px;height:12px;border-radius:50%;background:#FEBC2E;"></span>
+          <span style="width:12px;height:12px;border-radius:50%;background:#28C840;"></span>
+          <span style="font-size:12px;color:var(--text-muted);margin-left:8px;">app-design-pro-max-skill</span>
+        </div>
+        <div class="hero-code">
+          <span class="code-comment">    // 加载图标系统模块</span><br>
+          <span class="code-keyword">加载</span> <span class="code-string">03-icon-system.md</span><br><br>
+          <span class="code-comment">// 风格: Playful &#8594; Phosphor (Duotone)</span><br>
+          <span class="code-tag">&lt;Icon</span> <span class="code-attr">icon</span>=<span class="code-string">"ph:house-fill"</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-attr">width</span>=<span class="code-string">{24}</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-attr">color</span>=<span class="code-string">"#FF6B6B"</span> <span class="code-tag">/&gt;</span><br><br>
+          <span class="code-comment">{/* icon: phosphor:house-fill - 首页入口 - lucide:home */}</span>
+        </div>
+        <div class="hero-card-grid">
+          <div class="hero-stat"><div class="hero-stat-num">11</div><div class="hero-stat-label">功能模块</div></div>
+          <div class="hero-stat"><div class="hero-stat-num">16</div><div class="hero-stat-label">设计预设</div></div>
+          <div class="hero-stat"><div class="hero-stat-num">6</div><div class="hero-stat-label">框架支持</div></div>
+          <div class="hero-stat"><div class="hero-stat-num">7</div><div class="hero-stat-label">图标层级</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-indicator" id="scrollIndicator">
+    <span>向下滚动</span>
+    <div class="mouse"></div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">核心能力</div>
+      <h2 class="section-title">为什么选择 <span class="highlight">AppDesign Pro</span></h2>
+      <p class="section-desc">完整体系覆盖设计工程的每一个环节，从原则到代码无断点。</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon">&#x1F3AF;</div>
+        <h3>核心原则</h3>
+        <p>移动优先、信息架构、间距系统、颜色架构、组件库原子化 — 工业级设计基石。</p>
+        <div class="feature-tags"><span>Mobile-First</span><span>间距系统</span><span>颜色 Token</span></div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">&#x1F3A8;</div>
+        <h3>16 种风格预设</h3>
+        <p>从超级应用到社交媒体，覆盖全部主流设计风格。每种预设含完整颜色/字体/间距/组件体系 + 自动匹配引擎。</p>
+        <div class="feature-tags"><span>Super-App</span><span>Fintech</span><span>Playful</span><span>Streaming</span><span>Fitness</span><span>Travel</span></div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">&#x1F524;</div>
+        <h3>图标系统 7 层架构</h3>
+        <p>从图标库索引到风格映射、场景表、多框架代码输出、容器样式、注释规范、质检。</p>
+        <div class="feature-tags"><span>Iconify</span><span>Phosphor</span><span>Lucide</span><span>多框架</span></div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">&#x1F4F1;</div>
+        <h3>平台差异化矩阵</h3>
+        <p>iOS / Android / 跨平台深度对比，每个组件提供平台原生风格的适配方案。</p>
+        <div class="feature-tags"><span>iOS</span><span>Android</span><span>RN</span><span>Flutter</span></div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">&#x1F527;</div>
+        <h3>工具链集成</h3>
+        <p>Figma 设计系统配置、Design Tokens 导出、Style Dictionary 代码生成、CI/CD。</p>
+        <div class="feature-tags"><span>Figma</span><span>Design Tokens</span><span>Style Dictionary</span></div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">&#x1F9EA;</div>
+        <h3>测试策略</h3>
+        <p>视觉回归、无障碍、性能、组件测试全覆盖。确保每个组件可靠稳定。</p>
+        <div class="feature-tags"><span>视觉回归</span><span>a11y</span><span>性能</span><span>组件测试</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="install" id="install">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">安装与使用</div>
+      <h2 class="section-title"><span class="highlight">3 步</span> 极速上手</h2>
+      <p class="section-desc">无需安装任何依赖，只需加载模块文件到 AI 对话，即可输出生产级 UI 代码。</p>
+    </div>
+    <div class="install-grid">
+      <div class="install-card reveal">
+        <div class="install-step">Step 1</div>
+        <div class="install-icon">📥</div>
+        <h4>获取模块文件</h4>
+        <p>克隆仓库或下载 app-design-pro-max-skill/ 目录。所有 11 个模块文件均为纯 Markdown 格式。</p>
+        <div class="install-code">
+          <span class="cm"># Git 克隆</span><br>
+          <span class="kw">git clone</span> https://github.com/user/app-design-pro-max-skill.git<br>
+          <span class="cm"># 或直接下载 ZIP</span>
+        </div>
+      </div>
+      <div class="install-card reveal">
+        <div class="install-step">Step 2</div>
+        <div class="install-icon">💬</div>
+        <h4>加载到 AI 对话</h4>
+        <p>在 AI 对话中按场景选择加载对应模块。推荐按需加载以获取最佳响应效率。</p>
+        <div class="install-code">
+          <span class="cm">// 场景: 餐饮 App | Super-App 风格</span><br>
+          <span class="kw">加载</span> 00-core-foundations.md<br>
+          <span class="kw">加载</span> 02-style-presets.md<br>
+          <span class="kw">加载</span> 03-icon-system.md
+        </div>
+      </div>
+      <div class="install-card reveal">
+        <div class="install-step">Step 3</div>
+        <div class="install-icon">⚡</div>
+        <h4>描述需求，生成代码</h4>
+        <p>直接告诉 AI 你要做什么 App。自动匹配风格、配色、图标库，输出多框架可用代码。</p>
+        <div class="install-code">
+          <span class="cm">// 说出你的需求即可</span><br>
+          <span class="kw">帮我设计一个</span> <span class="hl">外卖 App 首页</span><br>
+          <span class="cm">// AI 自动匹配:</span><br>
+          <span class="cm">// Super-App → IconPark → #FFD000</span>
+        </div>
+      </div>
+    </div>
+    <div class="install-tip reveal">
+      <i class="ph ph-lightbulb"></i> 不需要安装任何 npm 包或 IDE 插件。所有代码输出可在项目中直接使用，支持 React / Vue / SwiftUI / Jetpack Compose / Flutter。
+    </div>
+    <div class="section-header reveal" style="margin-top:48px;">
+      <div class="section-label">不知道该加载哪个？</div>
+      <h2 class="section-title" style="font-size:clamp(22px,3vw,28px);">你的目标 &rarr; <span class="highlight">对应模块</span></h2>
+      <p class="section-desc">根据你想做的事情，直接找到对应文件。不需要记住任何文件名。</p>
+    </div>
+    <div class="scenario-grid reveal">
+      <div class="scenario-item">
+        <div class="scenario-goal"><span class="emoji">🎨</span> 我要设计界面</div>
+        <div class="scenario-files">
+          <span class="scenario-file core">00-core</span>
+          <span class="scenario-file">02-style</span>
+          <span class="scenario-file optional">04-template</span>
+        </div>
+      </div>
+      <div class="scenario-item">
+        <div class="scenario-goal"><span class="emoji">🏗️</span> 跨平台开发</div>
+        <div class="scenario-files">
+          <span class="scenario-file core">00-core</span>
+          <span class="scenario-file">05-platform</span>
+          <span class="scenario-file">06-tool</span>
+        </div>
+      </div>
+      <div class="scenario-item">
+        <div class="scenario-goal"><span class="emoji">🔣</span> 选图标</div>
+        <div class="scenario-files">
+          <span class="scenario-file core">03-icon</span>
+          <span class="scenario-file optional">02-style</span>
+        </div>
+      </div>
+      <div class="scenario-item">
+        <div class="scenario-goal"><span class="emoji">👥</span> 团队协作</div>
+        <div class="scenario-files">
+          <span class="scenario-file core">07-team</span>
+          <span class="scenario-file">08-test</span>
+          <span class="scenario-file optional">06-tool</span>
+        </div>
+      </div>
+      <div class="scenario-item">
+        <div class="scenario-goal"><span class="emoji">✅</span> 组件测试</div>
+        <div class="scenario-files">
+          <span class="scenario-file core">08-test</span>
+          <span class="scenario-file optional">00-core</span>
+        </div>
+      </div>
+      <div class="scenario-item">
+        <div class="scenario-goal"><span class="emoji">🔄</span> 加动效交互</div>
+        <div class="scenario-files">
+          <span class="scenario-file core">01-interact</span>
+          <span class="scenario-file optional">00-core</span>
+        </div>
+      </div>
+      <div class="scenario-item">
+        <div class="scenario-goal"><span class="emoji">📖</span> 看案例参考</div>
+        <div class="scenario-files">
+          <span class="scenario-file core">09-case</span>
+          <span class="scenario-file optional">02-style</span>
+        </div>
+      </div>
+      <div class="scenario-item">
+        <div class="scenario-goal"><span class="emoji">📦</span> 完整项目启动</div>
+        <div class="scenario-files">
+          <span class="scenario-file core">00-core</span>
+          <span class="scenario-file">02-style</span>
+          <span class="scenario-file">03-icon</span>
+          <span class="scenario-file optional">04-template</span>
+        </div>
+      </div>
+      <div class="scenario-item">
+        <div class="scenario-goal"><span class="emoji">🤖</span> 自动匹配一切</div>
+        <div class="scenario-files">
+          <span class="scenario-file">直接说需求</span>
+          <span class="scenario-file core">AI 自动选</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="presets" id="presets">
+  <div class="container">
+    <div class="presets-header reveal">
+      <div>
+        <div class="section-label">风格预设</div>
+        <h2 class="section-title"><span class="highlight">16</span> 种设计风格</h2>
+      </div>
+      <p class="section-desc" style="max-width:400px;">每种预设覆盖完整设计系统 + 图标选型自动映射。支持 35+ App 类型自动匹配。</p>
+    </div>
+    <div class="presets-grid">
+      <div class="preset-card reveal">
+        <div class="preset-bar"><div class="pseudo-bar"></div><div class="pseudo-bar"></div><div class="pseudo-bar"></div></div>
+        <h4>Super-App</h4>
+        <p>美团/支付宝/抖音 — 高密度信息、高饱和品牌色</p>
+        <div class="preset-tags"><span>电商</span><span>O2O</span><span>聚合平台</span></div>
+      </div>
+      <div class="preset-card reveal">
+        <div class="preset-bar"><div class="pseudo-bar"></div><div class="pseudo-bar"></div><div class="pseudo-bar"></div></div>
+        <h4>Luxury</h4>
+        <p>高端奢侈品 — 深底色 + 金属金、呼吸感大间距</p>
+        <div class="preset-tags"><span>珠宝</span><span>精品酒店</span><span>艺术画廊</span></div>
+      </div>
+      <div class="preset-card reveal">
+        <div class="preset-bar"><div class="pseudo-bar"></div><div class="pseudo-bar"></div><div class="pseudo-bar"></div></div>
+        <h4>Playful</h4>
+        <p>潮玩年轻 — 高对比度 + 渐变、胶囊按钮、弹跳动画</p>
+        <div class="preset-tags"><span>社交</span><span>游戏</span><span>Z世代</span></div>
+      </div>
+      <div class="preset-card reveal">
+        <div class="preset-bar"><div class="pseudo-bar"></div><div class="pseudo-bar"></div><div class="pseudo-bar"></div></div>
+        <h4>Enterprise</h4>
+        <p>B端效率 — 低饱和蓝灰、侧边导航、表格/表单</p>
+        <div class="preset-tags"><span>SaaS</span><span>CRM</span><span>后台管理</span></div>
+      </div>
+      <div class="preset-card reveal">
+        <div class="preset-bar"><div class="pseudo-bar"></div><div class="pseudo-bar"></div><div class="pseudo-bar"></div></div>
+        <h4>Organic</h4>
+        <p>自然清新 — 大地色 + 哑光绿、圆润柔和曲线</p>
+        <div class="preset-tags"><span>健康</span><span>瑜伽</span><span>环保</span></div>
+      </div>
+      <div class="preset-card reveal">
+        <div class="preset-bar"><div class="pseudo-bar"></div><div class="pseudo-bar"></div><div class="pseudo-bar"></div></div>
+        <h4>Editorial</h4>
+        <p>杂志编辑 — 纸色 + 衬线、多列排版、大留白</p>
+        <div class="preset-tags"><span>阅读</span><span>新闻</span><span>生活方式</span></div>
+      </div>
+      <div class="preset-card reveal">
+        <div class="preset-bar"><div class="pseudo-bar"></div><div class="pseudo-bar"></div><div class="pseudo-bar"></div></div>
+        <h4>Minimal Clinical</h4>
+        <p>极简医疗 — 蓝白配色、大字重、表单驱动流程</p>
+        <div class="preset-tags"><span>医疗</span><span>体检</span><span>预约挂号</span></div>
+      </div>
+      <div class="preset-card reveal">
+        <div class="preset-bar"><div class="pseudo-bar"></div><div class="pseudo-bar"></div><div class="pseudo-bar"></div></div>
+        <h4>Neon Cyberpunk</h4>
+        <p>赛博朋克 — 紫黑底 + 霓虹色、等宽字体、发光</p>
+        <div class="preset-tags"><span>夜店</span><span>音乐</span><span>潮流社区</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="modules" id="modules">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">模块架构</div>
+      <h2 class="section-title"><span class="highlight">11</span> 个模块，清晰分层</h2>
+      <p class="section-desc">从核心基础到实战案例，相互独立又彼此衔接。</p>
+    </div>
+    <div class="module-list reveal">
+      <div class="module-item"><span class="module-num">00</span><div class="module-info"><h4>Core Foundations</h4><p>核心基础 — 移动优先、排版、颜色架构、间距系统、组件库原子化</p></div><span class="module-badge core">核心</span></div>
+      <div class="module-item"><span class="module-num">01</span><div class="module-info"><h4>Interaction Design</h4><p>交互设计 — 手势、过渡动画、加载状态、动效曲线</p></div><span class="module-badge core">核心</span></div>
+      <div class="module-item"><span class="module-num">02</span><div class="module-info"><h4>Style Presets</h4><p>16 种风格预设 + 自动匹配引擎 — 完整颜色/字体/间距/布局/组件体系</p></div><span class="module-badge core">核心</span></div>
+      <div class="module-item"><span class="module-num">03</span><div class="module-info"><h4>Icon System</h4><p>图标系统 7 层架构 — 索引、映射、场景表、多框架代码</p></div><span class="module-badge core">核心</span></div>
+      <div class="module-item"><span class="module-num">04</span><div class="module-info"><h4>Screen Templates</h4><p>屏幕模板 — 登录、Feed、详情、搜索、个人中心</p></div><span class="module-badge core">核心</span></div>
+      <div class="module-item"><span class="module-num">05</span><div class="module-info"><h4>Platform Decision Matrix</h4><p>平台差异化矩阵 — iOS vs Android vs 跨平台对比</p></div><span class="module-badge new">新增</span></div>
+      <div class="module-item"><span class="module-num">06</span><div class="module-info"><h4>Tool Integration</h4><p>工具链集成 — Figma、Design Tokens、Style Dictionary</p></div><span class="module-badge new">新增</span></div>
+      <div class="module-item"><span class="module-num">07</span><div class="module-info"><h4>Team Workflow</h4><p>团队协作 — 角色定义、设计评审、Code Review</p></div><span class="module-badge new">新增</span></div>
+      <div class="module-item"><span class="module-num">08</span><div class="module-info"><h4>Testing Strategy</h4><p>测试策略 — 视觉回归、无障碍、性能、组件测试</p></div><span class="module-badge new">新增</span></div>
+      <div class="module-item"><span class="module-num">09</span><div class="module-info"><h4>Case Studies</h4><p>实战案例 — 3 个完整案例，从分析到实现全过程</p></div><span class="module-badge enhanced">增强</span></div>
+      <div class="module-item"><span class="module-num">10</span><div class="module-info"><h4>Version History</h4><p>版本管理 — 变更日志、兼容性矩阵、迁移指南</p></div><span class="module-badge enhanced">增强</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="cases" id="cases">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">实时演示</div>
+      <h2 class="section-title">交互 Demo <span class="highlight">即时验证</span></h2>
+      <p class="section-desc">点击下方卡片跳转到演示页面，体验完整的组件交互效果。</p>
+    </div>
+    <div class="cases-grid">
+      <a href="stock-app.html" class="case-card-link">
+        <div class="case-card reveal">
+          <div class="case-visual">
+            <div class="demo-card" id="demo1" style="background:linear-gradient(135deg,#1E3A5F,#152A45);border-color:rgba(212,168,67,0.3);">
+              <div class="demo-header">
+                <span class="demo-dot"></span>
+                <span class="demo-dot"></span>
+                <span class="demo-dot"></span>
+                <span class="demo-title" style="color:#D4A843;">StockTrade</span>
+              </div>
+              <div class="demo-body">
+                <div style="color:#fff;font-weight:800;font-size:18px;">$128,456.32</div>
+                <div style="color:#16A34A;font-size:10px;margin-top:4px;">▲ +$3,241.50 (+2.59%)</div>
+                <div style="display:flex;gap:4px;margin-top:8px;">
+                  <span style="flex:1;height:3px;background:#16A34A;border-radius:2px;"></span>
+                  <span style="flex:1;height:3px;background:#16A34A;border-radius:2px;"></span>
+                  <span style="flex:1;height:3px;background:#16A34A;border-radius:2px;opacity:0.6;"></span>
+                  <span style="flex:1;height:3px;background:#DC2626;border-radius:2px;opacity:0.6;"></span>
+                  <span style="flex:1;height:3px;background:#16A34A;border-radius:2px;"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="case-body">
+            <h4>股票交易 App</h4>
+            <p>Fintech 风格 · 含资产总览、自选股、买入卖出。</p>
+            <div class="case-metrics">
+              <div class="case-metric"><div class="num">Fin</div><div class="label">预设</div></div>
+              <div class="case-metric"><div class="num">8</div><div class="label">自选股数</div></div>
+              <div class="case-metric"><div class="num">P</div><div class="label">Phosphor</div></div>
+            </div>
+          </div>
+        </div>
+      </a>
+      <a href="PawCare.html" class="case-card-link">
+        <div class="case-card reveal">
+          <div class="case-visual" style="background: linear-gradient(135deg,rgba(74,156,110,0.08),rgba(232,148,90,0.05));">
+            <div class="demo-card" id="demo4" style="background:linear-gradient(160deg,#F5F7F4 0%,#E8F5ED 50%,#FFFFFF 100%);border-color:rgba(74,156,110,0.15);">
+              <div class="demo-header">
+                <span class="demo-dot"></span>
+                <span class="demo-dot"></span>
+                <span class="demo-dot"></span>
+                <span class="demo-title" style="color:#4A9C6E;">PawCare</span>
+              </div>
+              <div class="demo-body">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+                  <span style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#4A9C6E,#6BC48D);display:flex;align-items:center;justify-content:center;font-size:12px;">🐾</span>
+                  <span style="color:#111;font-weight:700;font-size:12px;">Buddy</span>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <span style="flex:1;text-align:center;color:#4A9C6E;font-weight:700;font-size:12px;">⚖️ 12.5kg</span>
+                  <span style="flex:1;text-align:center;color:#E8945A;font-weight:700;font-size:12px;">📅 疫苗</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="case-body">
+            <h4>PawCare 宠物健康</h4>
+            <p>Organic×Clinical 风格 · 宠物体重追踪、疫苗提醒、健康档案一应俱全。</p>
+            <div class="case-metrics">
+              <div class="case-metric"><div class="num">🌿</div><div class="label">Organic</div></div>
+              <div class="case-metric"><div class="num">🐾</div><div class="label">宠物</div></div>
+              <div class="case-metric"><div class="num">Ph</div><div class="label">Phosphor</div></div>
+            </div>
+          </div>
+        </div>
+      </a>
+      <a href="Foodeye.html" class="case-card-link">
+        <div class="case-card reveal">
+          <div class="case-visual">
+            <div class="demo-card" id="demo2" style="background:linear-gradient(160deg,#1A2E1A 0%,#0D1B0D 50%,#0A1A0A 100%);border-color:rgba(34,197,94,0.2);">
+              <div class="demo-header">
+                <span class="demo-dot"></span>
+                <span class="demo-dot"></span>
+                <span class="demo-dot"></span>
+                <span class="demo-title" style="color:#4ADE80;">Foodeye</span>
+              </div>
+              <div class="demo-body">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                  <span style="width:28px;height:28px;border-radius:50%;background:rgba(34,197,94,0.15);display:flex;align-items:center;justify-content:center;">📷</span>
+                  <span style="color:#fff;font-weight:600;font-size:12px;">拍一拍识别热量</span>
+                </div>
+                <div style="display:flex;gap:4px;">
+                  <span style="flex:1;text-align:center;color:#22C55E;font-weight:700;font-size:13px;">🍎 52cal</span>
+                  <span style="flex:1;text-align:center;color:#FB923C;font-weight:700;font-size:13px;">🍞 78cal</span>
+                  <span style="flex:1;text-align:center;color:#F43F5E;font-weight:700;font-size:13px;">🍰 210cal</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="case-body">
+            <h4>Foodeye AI 食物热量</h4>
+            <p>Organic×Clinical 风格 · 拍照识别食物热量、营养分析、饮食追踪。</p>
+            <div class="case-metrics">
+              <div class="case-metric"><div class="num">🌿</div><div class="label">Organic</div></div>
+              <div class="case-metric"><div class="num">📸</div><div class="label">AI识别</div></div>
+              <div class="case-metric"><div class="num">I</div><div class="label">Iconify</div></div>
+            </div>
+          </div>
+        </div>
+      </a>
+      <a href="demo.html" class="case-card-link">
+        <div class="case-card reveal">
+          <div class="case-visual">
+            <div class="demo-card" id="demo3">
+              <div class="demo-header">
+                <span class="demo-dot"></span>
+                <span class="demo-dot"></span>
+                <span class="demo-dot"></span>
+                <span class="demo-title">Card</span>
+              </div>
+              <div class="demo-body">
+                <div class="card-showcase">
+                  <div class="card-small">
+                    <div class="card-icon">📊</div>
+                    <div class="card-value">$12,345</div>
+                    <div class="card-label">本月收入</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="case-body">
+            <h4>卡片组件</h4>
+            <p>支持多种布局模式，配合渐变背景和阴影效果，突出层级关系。</p>
+            <div class="case-metrics">
+              <div class="case-metric"><div class="num">4</div><div class="label">布局变体</div></div>
+              <div class="case-metric"><div class="num">8</div><div class="label">预设样式</div></div>
+              <div class="case-metric"><div class="num">R</div><div class="label">圆角可调</div></div>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="container">
+    <div class="stats-grid reveal">
+      <div class="stat-item"><div class="num">11</div><div class="label">功能模块</div><div class="sublabel">覆盖完整链路</div></div>
+      <div class="stat-item"><div class="num">16</div><div class="label">设计预设</div><div class="sublabel">风格即选即用</div></div>
+      <div class="stat-item"><div class="num">6</div><div class="label">框架支持</div><div class="sublabel">iOS / Android / RN / Flutter</div></div>
+      <div class="stat-item"><div class="num">7</div><div class="label">图标层级</div><div class="sublabel">从索引到质检</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="cta">
+  <div class="container">
+    <div class="cta-box reveal">
+      <div class="section-label">开始使用</div>
+      <h2 class="section-title">准备好升级你的<br><span class="highlight">设计工程体系</span>了吗？</h2>
+      <p class="section-desc">加载模块到 AI 对话中，立即获得工业级 UI 代码输出。支持 React、Vue、SwiftUI、Jetpack Compose、Flutter。</p>
+      <div class="cta-links">
+        <a href="https://github.com" target="_blank" rel="noopener" class="btn btn-ghost"><i class="ph ph-github-logo"></i> 查看源码</a>
+        <a href="https://github.com" target="_blank" rel="noopener" class="btn btn-primary"><i class="ph ph-download-simple"></i> 下载模块</a>
+      </div>
+      <div class="cta-copy" id="ctaCopy">
+        <i class="ph ph-copy"></i> 复制调用指令
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container footer-grid">
+    <div class="footer-text">&copy; 2026 App Design Pro Max Skill. MIT License.</div>
+    <div class="footer-links">
+      <a href="#">首页</a>
+      <a href="#features">特点</a>
+      <a href="#presets">风格</a>
+      <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var nav = document.getElementById('navbar');
+  var toggle = document.getElementById('navToggle');
+  var links = document.getElementById('navLinks');
+  var navAnchors = links ? links.querySelectorAll('a') : [];
+  var reveals = document.querySelectorAll('.reveal');
+  var ctaCopy = document.getElementById('ctaCopy');
+
+  window.addEventListener('scroll', function() {
+    nav.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  if (toggle && links) {
+    toggle.addEventListener('click', function() {
+      links.classList.toggle('open');
+    });
+  }
+
+  navAnchors.forEach(function(a) {
+    a.addEventListener('click', function() {
+      links.classList.remove('open');
+    });
+  });
+
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  reveals.forEach(function(el) { observer.observe(el); });
+
+  document.getElementById('scrollIndicator').addEventListener('click', function() {
+    document.getElementById('features').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  document.querySelectorAll('.feature-card').forEach(function(card) {
+    card.addEventListener('mousemove', function(e) {
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+      card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+    });
+  });
+
+  if (ctaCopy) {
+    var copyText = [
+      'App Design Pro Max Skill v2.1',
+      '',
+      '加载模块指令:',
+      '加载 00-core-foundations.md',
+      '加载 01-interaction-design.md',
+      '加载 02-style-presets.md',
+      '加载 03-icon-system.md'
+    ].join('\n');
+    ctaCopy.addEventListener('click', function() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(copyText).then(function() {
+          ctaCopy.innerHTML = '<i class="ph ph-check"></i> 已复制!';
+          setTimeout(function() {
+            ctaCopy.innerHTML = '<i class="ph ph-copy"></i> 复制调用指令';
+          }, 2000);
+        });
+      }
+    });
+  }
+});
+</script>
+
+</body>
+</html>
